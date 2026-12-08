@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sahibinden → Excel</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 13px "Segoe UI", system-ui, sans-serif; margin: 0; padding: 10px; color: #1a1a1a; background: #fafafa; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+  label { font-size: 12px; color: #555; }
+  input[type=text] { width: 100%; padding: 7px; border: 1px solid #bbb; border-radius: 6px; font-size: 12px; }
+  input[type=number] { width: 52px; padding: 4px; border: 1px solid #bbb; border-radius: 5px; }
+  .satir { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 7px 0; }
+  button { padding: 7px 12px; border: 0; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; background: #e0e0e0; }
+  button:disabled { opacity: .45; cursor: default; }
+  #baslat { background: #1565c0; color: #fff; }
+  #devam { background: #9e9e9e; color: #fff; }
+  #devam.aktif { background: #2e7d32; animation: nabiz 1s infinite alternate; }
+  @keyframes nabiz { to { box-shadow: 0 0 0 4px #a5d6a7; } }
+  #durdur { background: #c62828; color: #fff; }
+  #durum { font-weight: 700; margin: 8px 0 2px; min-height: 18px; }
+  #geri { color: #666; font-size: 12px; min-height: 16px; }
+  #sayac { margin-left: auto; font-weight: 700; }
+  .tablo { overflow: auto; max-height: calc(100vh - 330px); min-height: 150px; border: 1px solid #ddd; border-radius: 6px; background: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th { position: sticky; top: 0; background: #ffd700; text-align: left; padding: 6px; white-space: nowrap; }
+  td { padding: 5px 6px; border-top: 1px solid #eee; white-space: nowrap; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #fff8e1; }
+  .baglanti { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 6px 8px; margin: 6px 0; }
+  .baglanti summary { cursor: pointer; font-weight: 600; }
+  .kucukyazi { font-size: 11px; color: #666; font-weight: 400; }
+  #log { margin-top: 8px; height: 80px; overflow: auto; font: 11px Consolas, monospace; color: #555; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 4px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <h1>Sahibinden → Excel</h1>
+  <label>Arama linki</label>
+  <input type="text" id="url" placeholder="https://www.sahibinden.com/satilik-daire/...">
+  <div class="satir">
+    <label>Yeni sekme aralığı (sn)</label>
+    <input type="number" id="min" value="5" min="1"> –
+    <input type="number" id="max" value="12" min="1">
+    <label>&nbsp;Maks. sayfa</label>
+    <input type="number" id="maxSayfa" value="50" min="1">
+  </div>
+  <div class="satir">
+    <button id="baslat">▶ Başlat</button>
+    <button id="devam" disabled>✔ Devam Et</button>
+    <button id="durdur" disabled>■ Durdur</button>
+    <button id="indir">⬇ Excel İndir</button>
+    <button id="temizle">Temizle</button>
+  </div>
+  <div class="satir">
+    <button id="tani" title="Açık ilan sayfasının yapısını .txt olarak indirir">🔍 Sayfa Yapısını Kaydet</button>
+  </div>
+  <details id="baglanti" class="baglanti">
+    <summary><span id="bagIsik">⚪</span> Emlak Analiz bağlantısı <span id="bagOzet" class="kucukyazi"></span></summary>
+    <div class="satir">
+      <input type="text" id="bagAnahtar" placeholder="Eşleştirme anahtarı (Emlak Analiz › Ayarlar)" style="flex:1;text-transform:uppercase">
+      <button id="bagTest">Bağlan</button>
+    </div>
+    <div class="satir">
+      <label><input type="checkbox" id="bagOto" checked> Okunan ilanları uygulamaya otomatik gönder</label>
+      <button id="bagGonder" style="margin-left:auto">Şimdi gönder</button>
+    </div>
+    <div id="bagDurum" class="kucukyazi"></div>
+  </details>
+  <div id="durum">Linki yapıştırıp “Başlat”a basın.</div>
+  <div id="geri"></div>
+  <div class="satir"><span id="sayac">0 ilan</span></div>
+  <div class="tablo">
+    <table>
+      <thead><tr id="baslik"></tr></thead>
+      <tbody id="govde"></tbody>
+    </table>
+  </div>
+  <div id="log"></div>
+  <script src="xlsx.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>
